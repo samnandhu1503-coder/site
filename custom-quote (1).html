@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Custom Quote – XORO</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --accent: #cc0000;
+    --accent-dim: rgba(204,0,0,0.12);
+    --text: #f0f0f0;
+    --muted: #888;
+    --muted2: #555;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --step-active: #cc0000;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── GLASS BG ORBS ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; left: -120px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(204,0,0,0.18) 0%, rgba(204,0,0,0.06) 50%, transparent 75%);
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+    animation: floatA 10s ease-in-out infinite alternate;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -100px; right: -100px;
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(204,0,0,0.14) 0%, rgba(180,0,0,0.05) 55%, transparent 75%);
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+    z-index: 0;
+    animation: floatB 13s ease-in-out infinite alternate;
+  }
+  .glass-mid {
+    position: fixed;
+    top: 40%; left: 55%;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(204,0,0,0.10) 0%, transparent 70%);
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    animation: floatC 16s ease-in-out infinite alternate;
+  }
+  @keyframes floatA {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, 60px) scale(1.1); }
+  }
+  @keyframes floatB {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-50px, -40px) scale(1.08); }
+  }
+  @keyframes floatC {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-30px, 50px) scale(0.92); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 5%;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  nav a.nav-link {
+    color: var(--muted); font-size: 14px; text-decoration: none;
+    transition: color 0.2s;
+  }
+  nav a.nav-link:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent); color: #000;
+    font-family: var(--font-head); font-weight: 700; font-size: 13px;
+    padding: 8px 18px; border-radius: 40px;
+    text-decoration: none; transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO STRIP ── */
+  .hero {
+    margin-top: 72px;
+    padding: 72px 5% 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    max-width: 1200px;
+    margin-left: auto; margin-right: auto;
+  }
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; margin-top: 72px; padding-top: 48px; }
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-dim); border: 1px solid rgba(204,0,0,0.25);
+    border-radius: 40px; padding: 5px 14px;
+    font-size: 12px; font-weight: 500; color: var(--accent);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #cc0000, #990000);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    margin-top: 16px; color: var(--muted);
+    font-size: 15px; max-width: 380px; line-height: 1.7;
+  }
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 32px;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: var(--font-head); font-size: 28px; font-weight: 800; color: #fff;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── TRUST CHIPS ── */
+  .trust-chips {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px;
+  }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 40px; padding: 6px 14px;
+    font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chip svg { width: 13px; height: 13px; fill: var(--accent); flex-shrink: 0; }
+
+  /* ── STEP INDICATOR ── */
+  .steps-bar {
+    display: flex; align-items: center; gap: 0;
+    margin: 60px auto 0;
+    max-width: 680px;
+    padding: 0 5%;
+  }
+  .step-item {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1; position: relative;
+  }
+  .step-item:not(:last-child)::after {
+    content: '';
+    position: absolute; top: 14px; left: 50%; width: 100%; height: 1px;
+    background: var(--border2, var(--border));
+    transition: background 0.4s;
+  }
+  .step-item.done:not(:last-child)::after { background: var(--accent); }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--muted2);
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    transition: all 0.3s; position: relative; z-index: 1;
+  }
+  .step-item.active .step-circle {
+    border-color: var(--accent); background: var(--accent); color: #000;
+  }
+  .step-item.done .step-circle {
+    border-color: var(--accent); background: var(--accent); color: #000;
+  }
+  .step-label {
+    font-size: 11px; color: var(--muted); margin-top: 6px; text-align: center;
+    transition: color 0.3s;
+  }
+  .step-item.active .step-label { color: var(--accent); }
+
+  /* ── MAIN FORM AREA ── */
+  .form-wrap {
+    max-width: 820px;
+    margin: 36px auto 80px;
+    padding: 0 5%;
+  }
+
+  /* ── STEP PANEL ── */
+  .step-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: none;
+  }
+  .step-panel.active { display: block; animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .panel-title {
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 700; color: #fff;
+  }
+  .panel-subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .panel-step-badge {
+    font-size: 12px; color: var(--accent); font-weight: 600;
+    background: var(--accent-dim); border-radius: 40px;
+    padding: 4px 12px; white-space: nowrap; margin-left: 16px; margin-top: 2px;
+  }
+
+  .panel-body { padding: 28px 32px; }
+  @media (max-width: 600px) {
+    .panel-header { padding: 20px; }
+    .panel-body { padding: 20px; }
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .field-group { margin-bottom: 20px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+
+  label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--muted); margin-bottom: 7px;
+  }
+  label span.req { color: var(--accent); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  input[type="url"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(204,0,0,0.5);
+    background: var(--surface);
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted2); }
+  select { cursor: pointer; }
+  select option { background: #1a1a1a; }
+  textarea { resize: vertical; min-height: 100px; }
+
+  /* ── CARD SELECTS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .card-opt {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    background: var(--surface2);
+    user-select: none;
+  }
+  .card-opt:hover { border-color: var(--border-hover); background: #222; }
+  .card-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .card-opt .ico { font-size: 22px; margin-bottom: 6px; }
+  .card-opt .card-label {
+    font-size: 12px; font-weight: 500; color: var(--muted);
+    transition: color 0.2s;
+  }
+  .card-opt.selected .card-label { color: var(--accent); }
+
+  /* ── RANGE SLIDER ── */
+  .range-wrap { position: relative; }
+  .range-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted); margin-top: 6px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px;
+    background: var(--surface2);
+    border-radius: 4px; border: none; padding: 0;
+    cursor: pointer; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+    border: 2px solid #000;
+  }
+  .range-val {
+    display: inline-block; font-family: var(--font-head);
+    font-size: 22px; font-weight: 700; color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .range-unit { font-size: 13px; color: var(--muted); margin-left: 4px; font-family: var(--font-body); }
+
+  /* ── RADIO PILLS ── */
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .pill {
+    border: 1.5px solid var(--border);
+    border-radius: 40px; padding: 7px 16px;
+    font-size: 13px; color: var(--muted);
+    cursor: pointer; transition: all 0.2s;
+    background: var(--surface2); user-select: none;
+  }
+  .pill:hover { border-color: var(--border-hover); color: var(--text); }
+  .pill.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+
+  /* ── ADDON CHECKBOXES ── */
+  .addon-list { display: flex; flex-direction: column; gap: 8px; }
+  .addon-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .addon-item:hover { border-color: var(--border-hover); }
+  .addon-item.checked { border-color: var(--accent); background: var(--accent-dim); }
+  .addon-check {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 1.5px solid var(--muted2); background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  .addon-item.checked .addon-check {
+    background: var(--accent); border-color: var(--accent); color: #000;
+  }
+  .addon-check svg { display: none; }
+  .addon-item.checked .addon-check svg { display: block; }
+  .addon-text { flex: 1; }
+  .addon-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .addon-desc { font-size: 12px; color: var(--muted); }
+  .addon-price {
+    font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ── PRICE ESTIMATE BOX ── */
+  .price-box {
+    background: var(--accent-dim);
+    border: 1px solid rgba(204,0,0,0.25);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .price-label { font-size: 13px; color: var(--accent); font-weight: 500; }
+  .price-value {
+    font-family: var(--font-head); font-size: 32px; font-weight: 800; color: var(--accent);
+  }
+  .price-note { font-size: 11px; color: rgba(204,0,0,0.6); margin-top: 2px; }
+
+  /* ── SUMMARY CARD ── */
+  .summary-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .sum-key { color: var(--muted); }
+  .sum-val { color: var(--text); text-align: right; max-width: 55%; }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 12px;
+    margin-top: 28px;
+  }
+  .btn {
+    font-family: var(--font-head); font-weight: 700; font-size: 14px;
+    padding: 13px 28px; border-radius: 40px;
+    cursor: pointer; border: none; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border-hover); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-icon { font-size: 16px; }
+
+  /* ── SUCCESS ── */
+  .success-screen {
+    text-align: center; padding: 60px 32px;
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+  .success-screen.show { display: block; }
+  .success-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--accent); color: #000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin: 0 auto 24px;
+  }
+  .success-title {
+    font-family: var(--font-head); font-size: 28px; font-weight: 800;
+    color: #fff; margin-bottom: 12px;
+  }
+  .success-sub { color: var(--muted); font-size: 15px; max-width: 400px; margin: 0 auto 32px; }
+  .success-details {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 24px; text-align: left; margin-bottom: 24px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 5%; text-align: center;
+    font-size: 12px; color: var(--muted2);
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* ── UTIL ── */
+  .section-hint {
+    font-size: 12px; color: var(--muted2); margin-top: 5px;
+  }
+  .divider { height: 1px; background: var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+
+<div class="glass-mid"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <span class="logo-dot"></span>
+    XORO
+  </a>
+  <div style="display:flex;align-items:center;gap:28px;">
+    <a class="nav-link" href="#">Work</a>
+    <a class="nav-link" href="#">Pricing</a>
+    <a class="nav-link nav-cta" href="#">Book a Call</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="margin-top:72px;">
+  <div>
+    <div class="hero-eyebrow"><span></span> Free Quote · No Commitment</div>
+    <h1>Get your <em>custom</em><br>editing quote</h1>
+    <p class="hero-sub">Tell me about your project and I'll send a tailored quote within 24 hours — no generic packages, no surprise fees.</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">200+</div>
+        <div class="stat-label">Projects delivered</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">24h</div>
+        <div class="stat-label">Average response</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4.9★</div>
+        <div class="stat-label">Client rating</div>
+      </div>
+    </div>
+    <div class="trust-chips">
+      <div class="chip">
+        <svg viewBox="0 0 16 16"><path d="M8 1l1.85 3.75L14 5.5l-3 2.92.7 4.08L8 10.5l-3.7 1.95.7-4.08L2 5.5l4.15-.75z"/></svg>
+        Premiere Pro / DaVinci
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 16 16"><path d="M8 1l1.85 3.75L14 5.5l-3 2.92.7 4.08L8 10.5l-3.7 1.95.7-4.08L2 5.5l4.15-.75z"/></svg>
+        Colour Grading
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 16 16"><path d="M8 1l1.85 3.75L14 5.5l-3 2.92.7 4.08L8 10.5l-3.7 1.95.7-4.08L2 5.5l4.15-.75z"/></svg>
+        Motion Graphics
+      </div>
+    </div>
+  </div>
+  <div style="position:relative;display:flex;justify-content:center;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;max-width:320px;width:100%;">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:0.06em;">Recent project</div>
+      <div style="background:var(--surface2);border-radius:12px;height:160px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e,#16213e);opacity:0.7;"></div>
+        <div style="position:relative;text-align:center;">
+          <div style="font-size:36px;margin-bottom:6px;">🎬</div>
+          <div style="font-size:12px;color:var(--muted);">YouTube Short Edit</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:13px;font-weight:500;">Wedding Highlights</div>
+          <div style="font-size:12px;color:var(--muted);">5 min · 4K · Delivered in 3 days</div>
+        </div>
+        <div style="background:rgba(204,0,0,0.15);color:var(--accent);font-size:11px;font-weight:600;padding:4px 10px;border-radius:40px;">Done ✓</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP INDICATOR -->
+<div class="steps-bar" id="stepsBar">
+  <div class="step-item active" data-step="1">
+    <div class="step-circle">1</div>
+    <div class="step-label">Project</div>
+  </div>
+  <div class="step-item" data-step="2">
+    <div class="step-circle">2</div>
+    <div class="step-label">Details</div>
+  </div>
+  <div class="step-item" data-step="3">
+    <div class="step-circle">3</div>
+    <div class="step-label">Add-ons</div>
+  </div>
+  <div class="step-item" data-step="4">
+    <div class="step-circle">4</div>
+    <div class="step-label">Review</div>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="form-wrap">
+
+  <!-- STEP 1: Project Type -->
+  <div class="step-panel active" id="panel-1">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">What are we editing?</div>
+        <div class="panel-subtitle">Select the type that best describes your project</div>
+      </div>
+      <div class="panel-step-badge">Step 1 of 4</div>
+    </div>
+    <div class="panel-body">
+      <div class="field-group">
+        <label>Project type <span class="req">*</span></label>
+        <div class="card-grid" id="projectType">
+          <div class="card-opt selected" data-val="youtube">
+            <div class="ico">📺</div>
+            <div class="card-label">YouTube Video</div>
+          </div>
+          <div class="card-opt" data-val="reels">
+            <div class="ico">📱</div>
+            <div class="card-label">Reels / Shorts</div>
+          </div>
+          <div class="card-opt" data-val="wedding">
+            <div class="ico">💍</div>
+            <div class="card-label">Wedding Film</div>
+          </div>
+          <div class="card-opt" data-val="corporate">
+            <div class="ico">🏢</div>
+            <div class="card-label">Corporate</div>
+          </div>
+          <div class="card-opt" data-val="podcast">
+            <div class="ico">🎙️</div>
+            <div class="card-label">Podcast</div>
+          </div>
+          <div class="card-opt" data-val="other">
+            <div class="ico">✨</div>
+            <div class="card-label">Other</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field-group">
+        <label>How long is the raw footage?</label>
+        <div class="range-val" id="footageVal">30 <span class="range-unit">minutes</span></div>
+        <input type="range" min="5" max="180" step="5" value="30" id="footageRange" />
+        <div class="range-labels"><span>5 min</span><span>3 hours</span></div>
+      </div>
+
+      <div class="field-group">
+        <label>Expected output length <span class="req">*</span></label>
+        <div class="pill-group" id="outputLen">
+          <div class="pill" data-val="sub1">Under 1 min</div>
+          <div class="pill selected" data-val="1-5">1–5 mins</div>
+          <div class="pill" data-val="5-15">5–15 mins</div>
+          <div class="pill" data-val="15-30">15–30 mins</div>
+          <div class="pill" data-val="30plus">30+ mins</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <div></div>
+        <button class="btn btn-primary" onclick="goStep(2)">
+          Next: Project Details <span class="btn-icon">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Project Details -->
+  <div class="step-panel" id="panel-2">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Tell me more</div>
+        <div class="panel-subtitle">The more detail you give, the more accurate your quote</div>
+      </div>
+      <div class="panel-step-badge">Step 2 of 4</div>
+    </div>
+    <div class="panel-body">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Your name <span class="req">*</span></label>
+          <input type="text" id="clientName" placeholder="e.g. Nandhakumar" />
+        </div>
+        <div class="field-group">
+          <label>Email address <span class="req">*</span></label>
+          <input type="email" id="clientEmail" placeholder="you@example.com" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Deadline / turnaround needed <span class="req">*</span></label>
+        <div class="pill-group" id="deadline">
+          <div class="pill" data-val="rush">Rush (24–48h)</div>
+          <div class="pill selected" data-val="standard">Standard (3–5 days)</div>
+          <div class="pill" data-val="relaxed">Relaxed (1 week+)</div>
+          <div class="pill" data-val="flexible">Flexible</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Video style / vibe</label>
+        <div class="pill-group" id="style">
+          <div class="pill" data-val="cinematic">Cinematic</div>
+          <div class="pill selected" data-val="energetic">Energetic / Fast cuts</div>
+          <div class="pill" data-val="minimal">Clean & Minimal</div>
+          <div class="pill" data-val="documentary">Documentary</div>
+          <div class="pill" data-val="vlog">Vlog style</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Reference video URL (optional)</label>
+        <input type="url" id="refUrl" placeholder="https://youtube.com/watch?v=..." />
+        <div class="section-hint">Paste a link to a video whose editing style you love</div>
+      </div>
+
+      <div class="field-group">
+        <label>Brief / additional notes</label>
+        <textarea id="brief" placeholder="Describe your project, audience, goals, any specific requests…"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary" onclick="goStep(3)">
+          Next: Add-ons <span class="btn-icon">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Add-ons -->
+  <div class="step-panel" id="panel-3">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Enhance your edit</div>
+        <div class="panel-subtitle">Optional add-ons to take your video further</div>
+      </div>
+      <div class="panel-step-badge">Step 3 of 4</div>
+    </div>
+    <div class="panel-body">
+      <div class="addon-list" id="addonList">
+        <div class="addon-item checked" data-price="500" onclick="toggleAddon(this)">
+          <div class="addon-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 6l3 3 5-5"/></svg>
+          </div>
+          <div class="addon-text">
+            <div class="addon-name">Colour Grading</div>
+            <div class="addon-desc">Professional cinematic colour grade & LUT application</div>
+          </div>
+          <div class="addon-price">+₹500</div>
+        </div>
+        <div class="addon-item" data-price="800" onclick="toggleAddon(this)">
+          <div class="addon-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 6l3 3 5-5"/></svg>
+          </div>
+          <div class="addon-text">
+            <div class="addon-name">Motion Graphics / Title Cards</div>
+            <div class="addon-desc">Animated lower thirds, title sequences, transitions</div>
+          </div>
+          <div class="addon-price">+₹800</div>
+        </div>
+        <div class="addon-item" data-price="600" onclick="toggleAddon(this)">
+          <div class="addon-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 6l3 3 5-5"/></svg>
+          </div>
+          <div class="addon-text">
+            <div class="addon-name">Auto-generated Subtitles / Captions</div>
+            <div class="addon-desc">Accurate, styled captions with manual review</div>
+          </div>
+          <div class="addon-price">+₹600</div>
+        </div>
+        <div class="addon-item" data-price="400" onclick="toggleAddon(this)">
+          <div class="addon-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 6l3 3 5-5"/></svg>
+          </div>
+          <div class="addon-text">
+            <div class="addon-name">Thumbnail Design</div>
+            <div class="addon-desc">Click-worthy custom thumbnail (Photoshop / Canva)</div>
+          </div>
+          <div class="addon-price">+₹400</div>
+        </div>
+        <div class="addon-item" data-price="700" onclick="toggleAddon(this)">
+          <div class="addon-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 6l3 3 5-5"/></svg>
+          </div>
+          <div class="addon-text">
+            <div class="addon-name">Sound Design / Foley</div>
+            <div class="addon-desc">Background score, SFX, audio enhancement & mixing</div>
+          </div>
+          <div class="addon-price">+₹700</div>
+        </div>
+        <div class="addon-item" data-price="1200" onclick="toggleAddon(this)">
+          <div class="addon-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 6l3 3 5-5"/></svg>
+          </div>
+          <div class="addon-text">
+            <div class="addon-name">Vertical Reformat (Reels / TikTok)</div>
+            <div class="addon-desc">Re-edit your video for 9:16 short-form platforms</div>
+          </div>
+          <div class="addon-price">+₹1,200</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="price-box">
+        <div>
+          <div class="price-label">Estimated add-on cost</div>
+          <div class="price-note">Base editing quote sent via email</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="price-value" id="addonTotal">₹500</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="goStep(4)">
+          Review & Submit <span class="btn-icon">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Review -->
+  <div class="step-panel" id="panel-4">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Review your request</div>
+        <div class="panel-subtitle">Everything look right? Submit and I'll get back to you.</div>
+      </div>
+      <div class="panel-step-badge">Step 4 of 4</div>
+    </div>
+    <div class="panel-body">
+      <div class="summary-card" id="summaryCard"></div>
+
+      <div class="field-group">
+        <label>Budget range (optional)</label>
+        <div class="pill-group" id="budget">
+          <div class="pill" data-val="under2k">Under ₹2,000</div>
+          <div class="pill selected" data-val="2-5k">₹2,000–₹5,000</div>
+          <div class="pill" data-val="5-10k">₹5,000–₹10,000</div>
+          <div class="pill" data-val="10kplus">₹10,000+</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>How did you find me?</label>
+        <select id="referral">
+          <option value="">Select…</option>
+          <option>YouTube</option>
+          <option>Instagram / Reels</option>
+          <option>Friend / Referral</option>
+          <option>Google Search</option>
+          <option>LinkedIn</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(3)">← Back</button>
+        <button class="btn btn-primary" onclick="submitForm()">
+          🚀 Submit Quote Request
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Quote request sent!</div>
+    <div class="success-sub">Thanks! I'll review your project details and send a personalised quote to your email within 24 hours.</div>
+    <div class="success-details">
+      <div class="summary-row">
+        <span class="sum-key">Response time</span>
+        <span class="sum-val">Within 24 hours</span>
+      </div>
+      <div class="summary-row">
+        <span class="sum-key">What's next</span>
+        <span class="sum-val">Check your inbox for a custom quote and brief call invitation</span>
+      </div>
+      <div class="summary-row">
+        <span class="sum-key">Questions?</span>
+        <span class="sum-val"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5139343d3d3e11283e2423343538253e23372338343f357f383f">[email&#160;protected]</a></span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="resetForm()">Submit Another Request</button>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p style="margin-bottom:8px;">© 2024 XORO · Nandhakumar</p>
+  <p><a href="#">Privacy Policy</a> · <a href="#">Terms</a> · <a href="#"><span class="__cf_email__" data-cfemail="abc3cec7c7c4ebd2c4ded9cecfc2dfc4d9cdd9c2cec5cf85c2c5">[email&#160;protected]</span></a></p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  let currentStep = 1;
+  const totalSteps = 4;
+
+  // ── STEP NAVIGATION ──
+  function goStep(n) {
+    document.getElementById('panel-' + currentStep).classList.remove('active');
+    document.querySelectorAll('.step-item').forEach((el, i) => {
+      el.classList.remove('active');
+      if (i + 1 < n) el.classList.add('done');
+      else el.classList.remove('done');
+    });
+    currentStep = n;
+    const panel = document.getElementById('panel-' + n);
+    if (panel) {
+      panel.classList.add('active');
+      document.querySelector('.step-item[data-step="' + n + '"]').classList.add('active');
+    }
+    if (n === 4) buildSummary();
+    window.scrollTo({ top: document.querySelector('.steps-bar').offsetTop - 90, behavior: 'smooth' });
+  }
+
+  // ── CARD SELECT (single) ──
+  document.querySelectorAll('.card-grid').forEach(grid => {
+    grid.querySelectorAll('.card-opt').forEach(card => {
+      card.addEventListener('click', () => {
+        grid.querySelectorAll('.card-opt').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+    });
+  });
+
+  // ── PILL SELECT (single) ──
+  document.querySelectorAll('.pill-group').forEach(group => {
+    group.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        group.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+        pill.classList.add('selected');
+      });
+    });
+  });
+
+  // ── RANGE SLIDER ──
+  const footageRange = document.getElementById('footageRange');
+  const footageVal = document.getElementById('footageVal');
+  footageRange.addEventListener('input', () => {
+    footageVal.innerHTML = footageRange.value + ' <span class="range-unit">minutes</span>';
+  });
+
+  // ── ADDON TOGGLE ──
+  function toggleAddon(el) {
+    el.classList.toggle('checked');
+    updateAddonTotal();
+  }
+  function updateAddonTotal() {
+    let total = 0;
+    document.querySelectorAll('.addon-item.checked').forEach(el => {
+      total += parseInt(el.dataset.price || 0);
+    });
+    document.getElementById('addonTotal').textContent = '₹' + total.toLocaleString('en-IN');
+  }
+  updateAddonTotal();
+
+  // ── BUILD SUMMARY ──
+  function buildSummary() {
+    const projectType = document.querySelector('#projectType .selected')?.dataset.val || '—';
+    const outputLen = document.querySelector('#outputLen .selected')?.dataset.val || '—';
+    const deadline = document.querySelector('#deadline .selected')?.dataset.val || '—';
+    const style = document.querySelector('#style .selected')?.dataset.val || '—';
+    const name = document.getElementById('clientName').value || '—';
+    const email = document.getElementById('clientEmail').value || '—';
+    const footage = document.getElementById('footageRange').value + ' mins';
+    const addons = [];
+    document.querySelectorAll('.addon-item.checked .addon-name').forEach(el => addons.push(el.textContent));
+
+    const rows = [
+      ['Name', name], ['Email', email],
+      ['Project type', projectType], ['Raw footage', footage],
+      ['Output length', outputLen], ['Deadline', deadline],
+      ['Style', style], ['Add-ons', addons.length ? addons.join(', ') : 'None'],
+    ];
+    document.getElementById('summaryCard').innerHTML = rows.map(([k, v]) =>
+      `<div class="summary-row"><span class="sum-key">${k}</span><span class="sum-val">${v}</span></div>`
+    ).join('');
+  }
+
+  // ── SUBMIT ──
+  function submitForm() {
+    const name = document.getElementById('clientName').value.trim();
+    const email = document.getElementById('clientEmail').value.trim();
+    if (!name || !email) {
+      alert('Please fill in your name and email before submitting.');
+      goStep(2); return;
+    }
+    document.getElementById('panel-4').classList.remove('active');
+    document.getElementById('successScreen').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function res
